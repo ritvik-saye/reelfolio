@@ -1,9 +1,7 @@
 // Shared by the browser UI and the server so both accept exactly the same links.
 const HOSTS = new Set(["instagram.com", "www.instagram.com", "m.instagram.com"]);
-const HANDLE = /^[a-zA-Z0-9._]{1,30}$/;
 const SHORTCODE = /^[A-Za-z0-9_-]{5,64}$/;
 const POST_TYPES = new Set(["reel", "reels", "p", "tv"]);
-const RESERVED = new Set(["accounts", "about", "reel", "reels", "p", "tv", "share", "explore", "stories", "direct", "developer", "legal", "web", "directory", "challenge"]);
 
 function parseUrl(input) {
   const raw = String(input ?? "").trim();
@@ -23,13 +21,4 @@ export function parsePostLink(input) {
   if (at < 0 || at > 1 || !code || !SHORTCODE.test(code)) throw Error("Paste the Reel's direct link, like https://www.instagram.com/reel/ABC123/.");
   const type = parts[at].toLowerCase() === "p" ? "p" : parts[at].toLowerCase() === "tv" ? "tv" : "reel";
   return { code, type, url: "https://www.instagram.com/" + type + "/" + code + "/" };
-}
-
-/** Returns the username for a profile link, @handle or bare handle, or throws. */
-export function parseProfileLink(input) {
-  const raw = String(input ?? "").trim().replace(/^@/, "");
-  if (HANDLE.test(raw) && !raw.includes("..") && !HOSTS.has(raw.toLowerCase())) return raw;
-  const parts = parseUrl(raw);
-  if (parts && parts.length >= 1 && HANDLE.test(parts[0]) && !RESERVED.has(parts[0].toLowerCase())) return parts[0];
-  throw Error("Enter a profile link like https://www.instagram.com/username/ or just the username.");
 }

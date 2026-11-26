@@ -19,3 +19,8 @@
 .check .aside{color:var(--muted);font-size:.85rem;font-weight:400}
 .message.working::before{content:"";display:inline-block;width:10px;height:10px;margin-right:8px;border:2px solid #a45520;border-right-color:transparent;border-radius:50%;animation:spin .8s linear infinite;vertical-align:-1px}
 @keyframes spin{to{transform:rotate(360deg)}}
+.account{background:#f2f2ef;border:1px solid var(--border);border-radius:12px;padding:14px 16px;margin-bottom:20px;font-size:.9rem;line-height:1.45}
+.account p{margin:0 0 10px;color:#3d3c39}
+#account-in{display:flex;align-items:center;justify-content:space-between;gap:12px}#account-in p{margin:0}
+.oauth{display:inline-block;margin:0;padding:10px 18px;background:linear-gradient(105deg,#a45520,#86401d);font-size:.9rem}
+.oauth:hover{background:#753718}

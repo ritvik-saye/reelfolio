@@ -1,7 +1,4 @@
-export const columns = {
-  comments: ["username", "text", "timestamp", "likes", "id", "parent_id", "comment_url"],
-  followers: ["username", "full_name", "profile_url", "is_verified", "is_private", "user_id"],
-};
+export const columns = ["username", "text", "timestamp", "likes", "id", "parent_id", "comment_url"];
 const encoder = new TextEncoder();
 const xml = s => String(s ?? "").replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f￾￿]/g, "").replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
 const crcTable = Uint32Array.from({ length: 256 }, (_, i) => { let crc = i; for (let j = 0; j < 8; j++) crc = crc & 1 ? 0xedb88320 ^ (crc >>> 1) : crc >>> 1; return crc >>> 0; });
@@ -31,8 +28,8 @@ function workbook(keys, rows) {
     "xl/worksheets/sheet1.xml": '<worksheet xmlns="' + main + '"><sheetData>' + sheet + '</sheetData></worksheet>',
   });
 }
-export function makeFile(mode, rows, format) {
-  const keys = columns[mode];
+export function makeFile(rows, format) {
+  const keys = columns;
   if (format === "xlsx") return workbook(keys, rows);
   if (format === "json") return new Blob([JSON.stringify(rows, null, 2)], { type: "application/json" });
   if (format === "txt") return new Blob([rows.map(r => keys.map(k => k + ": " + (r[k] ?? "")).join("\n")).join("\n\n")], { type: "text/plain;charset=utf-8" });

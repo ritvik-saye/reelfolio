@@ -1,4 +1,4 @@
-// Local dev server: serves public/ and routes /api/scrape to the same handler Vercel uses.
+// Local dev server: serves public/ and routes /api/scrape and /api/ig/* to the same handlers Vercel uses.
 // Works on Node 18+. Reads APIFY_TOKEN from .env in this folder.
 import http from "node:http";
 import { readFile } from "node:fs/promises";
@@ -6,6 +6,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { extname, join, normalize } from "node:path";
 import { fileURLToPath } from "node:url";
 import { handleScrape } from "./lib/scrape.js";
+import { handleInstagram } from "./lib/instagram.js";
 
 const root = fileURLToPath(new URL(".", import.meta.url));
 const envFile = join(root, ".env");
@@ -22,13 +23,17 @@ const port = Number(process.env.PORT || 4173);
 http.createServer(async (req, res) => {
   try {
     const url = new URL(req.url, "http://127.0.0.1:" + port);
-    if (url.pathname === "/api/scrape") {
+    const handler = url.pathname === "/api/scrape" ? handleScrape : url.pathname.startsWith("/api/ig/") ? handleInstagram : null;
+    if (handler) {
       const chunks = [];
       for await (const c of req) chunks.push(c);
       const init = { method: req.method, headers: req.headers };
       if (!["GET", "HEAD"].includes(req.method)) init.body = Buffer.concat(chunks);
-      const result = await handleScrape(new Request(url, init), process.env);
-      res.writeHead(result.status, Object.fromEntries(result.headers));
+      const result = await handler(new Request(url, init), process.env);
+      const headers = Object.fromEntries(result.headers);
+      const cookies = result.headers.getSetCookie?.() || [];
+      if (cookies.length) headers["set-cookie"] = cookies;
+      res.writeHead(result.status, headers);
       return res.end(Buffer.from(await result.arrayBuffer()));
     }
     const file = normalize(join(root, "public", url.pathname === "/" ? "index.html" : decodeURIComponent(url.pathname)));
@@ -40,4 +45,4 @@ http.createServer(async (req, res) => {
   } catch (err) {
     res.writeHead(500); res.end("Request failed");
   }
-}).listen(port, "127.0.0.1", () => console.log("Reelfolio at http://127.0.0.1:" + port + (process.env.APIFY_TOKEN ? "" : "  (APIFY_TOKEN not set: lookups disabled)")));
+}).listen(port, "127.0.0.1", () => console.log("Reelfolio at http://127.0.0.1:" + port + (process.env.APIFY_TOKEN ? "" : "  (APIFY_TOKEN not set: public lookups disabled)") + (process.env.IG_APP_ID ? "" : "  (IG_APP_ID not set: Instagram login disabled)")));
