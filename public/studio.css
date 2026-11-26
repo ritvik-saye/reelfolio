@@ -16,3 +16,6 @@
 .check input{accent-color:#965021}
 #files::file-selector-button{border:0;border-radius:999px;padding:7px 12px;margin-right:9px;background:#232321;color:white;cursor:pointer}
 @media(max-width:560px){.art{transform:scale(.48) rotate(-5deg)}}
+.check .aside{color:var(--muted);font-size:.85rem;font-weight:400}
+.message.working::before{content:"";display:inline-block;width:10px;height:10px;margin-right:8px;border:2px solid #a45520;border-right-color:transparent;border-radius:50%;animation:spin .8s linear infinite;vertical-align:-1px}
+@keyframes spin{to{transform:rotate(360deg)}}

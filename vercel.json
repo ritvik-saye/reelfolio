@@ -2,5 +2,9 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
   "buildCommand": "",
-  "outputDirectory": "public"
+  "installCommand": "",
+  "outputDirectory": "public",
+  "functions": {
+    "api/scrape.js": { "maxDuration": 30 }
+  }
 }

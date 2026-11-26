@@ -11,7 +11,7 @@ if is_reelfolio; then
   exit $?
 fi
 if ! command -v node >/dev/null; then
-  echo "Install Node.js 22.13 or newer to run Reelfolio."
+  echo "Install Node.js 18 or newer to run Reelfolio."
   exit 1
 fi
 node serve.mjs &
