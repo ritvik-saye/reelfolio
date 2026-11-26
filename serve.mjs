@@ -1,4 +1,6 @@
 import "./build.mjs";
+import {existsSync} from "node:fs";
+if(existsSync(".env")) process.loadEnvFile(".env");
 import http from "node:http";
 const {default:worker}=await import("./dist/server/index.js");
 const port=Number(process.env.PORT||4173);

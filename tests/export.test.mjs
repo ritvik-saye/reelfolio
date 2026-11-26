@@ -37,3 +37,14 @@ test("site entry and API status serve; Graph calls require credentials",async()=
  assert.deepEqual(await (await request("/api/ig/status")).json(),{oauth:false,connected:false});
  assert.equal((await request("/api/ig/page",{method:"POST",headers:{"Content-Type":"application/json"},body:"{}"})).status,401);
 });
+test("public links need only the operator's provider key",async t=>{
+ const req=()=>new Request("https://example.test/api/ig/public-comments",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({code:"ABC",post:"reel",replies:false})});
+ assert.equal((await worker.fetch(req(),{})).status,503);
+ t.mock.method(globalThis,"fetch",async(url,opts)=>{
+   assert.equal(opts.headers.Authorization,"Bearer test-key");
+   assert.deepEqual(JSON.parse(opts.body).directUrls,["https://www.instagram.com/reel/ABC/"]);
+   return Response.json([{id:"42",ownerUsername:"sample",text:"Hello"}]);
+ });
+ const res=await worker.fetch(req(),{APIFY_TOKEN:"test-key"});
+ assert.deepEqual((await res.json()).rows,[{id:"42",username:"sample",text:"Hello",timestamp:"",parent_id:""}]);
+});

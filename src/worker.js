@@ -1,5 +1,6 @@
 export default {async fetch(req,env){
   const url=new URL(req.url);
+  if(url.pathname==="/api/ig/public-comments") return publicComments(req,env);
   if(url.pathname.startsWith("/api/ig/")){
     const method={GET,POST}[req.method];
     if(!method) return new Response(null,{status:405});
