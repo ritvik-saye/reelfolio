@@ -6,4 +6,4 @@ for(const [name,type] of Object.entries({"index.html":"text/html","studio.css":"
 }
 const api=stripTypeScriptTypes(await readFile("src/instagram.ts","utf8"));
 await mkdir("dist/server",{recursive:true});
-await writeFile("dist/server/index.js",api+'\nconst assets='+JSON.stringify(assets)+';\n'+await readFile("src/worker.js","utf8"));
+await writeFile("dist/server/index.js",api+'\n'+await readFile('src/public-comments.js','utf8')+'\nconst assets='+JSON.stringify(assets)+';\n'+await readFile("src/worker.js","utf8"));
